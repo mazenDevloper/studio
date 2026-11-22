@@ -89,6 +89,13 @@ export async function watch(env, matches, goalsOf) {
       alerts.push({ id, at: Date.now(), kind: 'end', match: m.id, title: '🏁 انتهت: ' + name(m), body: await summary(env, m, goalsOf), fav: m.favorite });
     }
   }
+  // ⏱ the live score and the real minute of every watched match, to every screen, each minute while one is on (no KV write)
+  const live = list.filter(m => m.status === 'live' || (m.status === 'finished' && prev[m.id] && prev[m.id].st === 'live'));
+  if (live.length && env.HUB) {
+    const scores = live.map(m => ({ id: m.id, st: m.status, h: m.home.name, a: m.away.name, hl: m.home.logo, al: m.away.logo,
+      sh: m.score.home ?? 0, sa: m.score.away ?? 0, el: m.elapsed ?? null, disp: m.disp || '', txt: m.statusText || '', bell: !!m.bell, fav: !!m.favorite }));
+    await env.HUB.get(env.HUB.idFromName('home')).fetch('https://hub/hub/op', { method: 'POST', body: JSON.stringify({ op: 'send', to: 'all', msg: { type: 'match', kind: 'scores', id: 'sc-' + Date.now(), at: Date.now(), list: scores } }) }).catch(() => {});
+  }
   const changed = JSON.stringify(prev) !== JSON.stringify(next);
   if (changed) await env.PUSH.put('state', JSON.stringify(next));   // KV writes only when something moved
   if (alerts.length) {
@@ -169,6 +176,15 @@ export async function handle(req, env, u) {
     await addAlerts(env, [{ id: 'tv-' + Date.now(), at: Date.now(), kind: 'tv', title, body }]);
     return J({ sent: await pushAll(env) });
   }
+  // 🔔 DriveCast TV's bells: the 365 ids of the matches it rang (12 at most); stored only when the list changed
+  if (u.pathname === '/push/bells' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String).filter(x => /^365\d{4,12}$/.test(x)))].slice(0, 12).sort();
+    const old = (await env.PUSH.get('bells', 'json')) || { ids: [] };
+    if (JSON.stringify(old.ids || []) !== JSON.stringify(ids)) await env.PUSH.put('bells', JSON.stringify({ ids, at: Date.now() }), { expirationTtl: 2 * 86400 });
+    return J({ ok: true, ids: ids.length });
+  }
+  if (u.pathname === '/push/bells') return J((await env.PUSH.get('bells', 'json')) || { ids: [] });
   if (u.pathname === '/push/test' && req.method === 'POST') {
     await addAlerts(env, [{ id: 'test-' + Date.now(), at: Date.now(), title: '⚽ تجربة: هدف!', body: 'هكذا يصلك الهدف والهاتف مقفل' }]);
     return J({ sent: await pushAll(env) });

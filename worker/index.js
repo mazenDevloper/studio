@@ -146,6 +146,33 @@ async function matches(env, lang) {
   return res;
 }
 
+// 🔔 the matches DriveCast TV rang the bell on (KV 'bells', set by the TV through /push/bells): watched every minute with
+// your teams — goals, kick-offs, final whistles, and the live score + minute to every screen
+async function bellGames(env, lang) {
+  const b = (env.PUSH && await env.PUSH.get('bells', 'json')) || { ids: [] }, out = [], now = Date.now();
+  await Promise.all((b.ids || []).slice(0, 12).map(async id => {
+    try {
+      const d = await get365(`https://webws.365scores.com/web/game/?appTypeId=5&langId=${lang}&timezoneName=Asia/Muscat&userCountryId=1&gameId=${String(id).replace(/^365/, '')}`, 4000);
+      const g = d.game || {}, h = g.homeCompetitor, a = g.awayCompetitor; if (!h || !a || !g.startTime) return;
+      const grp = g.statusGroup, status = grp === 3 ? 'live' : grp === 4 ? 'finished' : 'upcoming', t = Date.parse(g.startTime);
+      if (status === 'finished' && now - t > 4 * 3.6e6) return;
+      const st = status !== 'upcoming', sc = v => st && typeof v === 'number' && v >= 0 ? v : null;
+      out.push({ id: '365' + g.id, status, statusText: g.statusText || '', timestamp: t / 1000,
+        home: { id: '' + h.id, name: h.name, logo: LOGO(h.id) }, away: { id: '' + a.id, name: a.name, logo: LOGO(a.id) },
+        score: { home: sc(h.score), away: sc(a.score) }, league: { id: '' + g.competitionId, name: g.competitionDisplayName || '' },
+        favorite: false, bell: true, elapsed: status === 'live' && g.gameTime >= 0 ? Math.floor(g.gameTime) : undefined, disp: g.gameTimeDisplay || '' });
+    } catch (e) {}
+  }));
+  return out;
+}
+// your teams + the bells, one list (a match in both keeps your team's flags and gets the bell)
+async function watchList(env, lang) {
+  const [a, b] = await Promise.all([matches(env, lang).catch(() => ({ matches: [] })), bellGames(env, lang).catch(() => [])]);
+  const list = (a.matches || []).map(m => ({ ...m }));
+  for (const x of b) { const m = list.find(m => m.id === x.id); if (m) { m.bell = true; m.disp = x.disp; } else list.push(x); }
+  return { ...a, matches: list };
+}
+
 // ---- prayers + reminders (the same rules as the site's island bridge), Oman time (UTC+4) ----
 const PRAYER_BIN = 'https://api.jsonbin.io/v3/b/69a00f6eae596e708f4b7291/latest';
 const DEFAULT_SETTINGS = [
@@ -323,7 +350,7 @@ export default {
   async scheduled(_ev, env, ctx) {
     // Keeps the cache warm while games are on; goal detection + APNs push go here (needs APNS_KEY / TEAM_ID / KEY_ID).
     // goals / kick-offs / final whistles → Web Push to the phones that turned alerts on (/push)
-    ctx.waitUntil(watch(env, matches, goalsOf).catch(e => console.log('watch', e && e.message)));
+    ctx.waitUntil(watch(env, watchList, goalsOf).catch(e => console.log('watch', e && e.message)));
   },
 };
 
