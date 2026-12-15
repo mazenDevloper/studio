@@ -12,6 +12,7 @@ export { Hub } from './hub.js';
 import { hubLibrary } from './hub.js';
 import { lkToken } from './livekit.js';
 import { welcome } from './welcome.js';
+import { lan } from './lan.js';
 // DriveCast / Madar server: does the fetching and merging so the phones only download one small, ready file.
 //   GET /matches?lang=27|1   your favourite teams' games (live, coming, finished today), cached 20 s
 //   GET /favourites          favourite teams from the cloud bin, cached 10 min
@@ -300,6 +301,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...H, 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' } });
     try {
       if (u.pathname === '/push' || u.pathname.startsWith('/push/') || u.pathname === '/push-sw.js') { const r = await pushPage(req, env, u); if (r) return r; }
+      if (u.pathname === '/lan') return await lan(req, env);
       if (u.pathname === '/matches') return await cached(req, ctx, 10, () => matches(env, u.searchParams.get('lang') === '1' ? 1 : 27));
       // everything the apps show, in one answer: matches (+ goals with scorers) and today's / tomorrow's prayers and reminders
       if (u.pathname === '/now') return await cached(req, ctx, 10, () => nowData(env, u.searchParams.get('lang') === '1' ? 1 : 27));
