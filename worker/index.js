@@ -1,4 +1,5 @@
 import { handle as pushPage, watch } from './push.js';
+import { xcache } from './xcache.js';
 import { ask } from './assistant.js';
 import { ytFind, ytRelated } from './ytfind.js';
 import { files, favFromDb, favToDb, binProxy, binGet } from './files.js';
@@ -333,6 +334,7 @@ export default {
       // Links are cut to «<رابط>» before they are kept (no stream addresses, no tokens); the last 300, kept 30 days.
       if (u.pathname === '/crash') return await crashLog(req, env, u);
       if (u.pathname === '/lk/token') return new Response(JSON.stringify(await lkToken(env, u)), { headers: H });
+      if (u.pathname === '/x') return await xcache(req, ctx, u);   // ⚡ DriveCast TV's shared matches / Stremio reads
       if (u.pathname === '/tv') return await tvProxy(req, u);
       if (u.pathname.startsWith('/bin/')) return await binProxy(req, env, u, ctx);
       if (u.pathname.startsWith('/ipa/') || u.pathname.startsWith('/f/') || u.pathname.startsWith('/m/') || u.pathname === '/upload') { const r = await files(req, env, u); if (r) return r; }
