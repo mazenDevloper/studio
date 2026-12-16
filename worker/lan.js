@@ -8,18 +8,21 @@ async function key(req) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lan:' + ip));
   return 'lan:' + [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+// each TV its own entry (lan:<home>:<tv>): TVs posting at the same moment no longer overwrite each other's line of one shared list
+// (the TX went missing that way); the old shared list is still read until it expires
 export async function lan(req, env) {
-  const k = await key(req); let l = [];
-  try { l = JSON.parse(await env.PUSH.get(k) || '[]'); } catch (e) { }
-  const now = Date.now(); l = l.filter(x => x && now - x.t < 172800000);
+  const k = await key(req), now = Date.now();
   if (req.method === 'POST') {
     let b = {}; try { b = await req.json(); } catch (e) { }
     const ip = String(b.ip || ''), id = String(b.id || '').slice(0, 40), name = String(b.name || ip).slice(0, 40);
     if (!PRIV.test(ip)) return new Response(JSON.stringify({ ok: false }), { status: 400, headers: H });
-    l = l.filter(x => x.ip !== ip && (!id || x.id !== id)); l.push({ ip, id, name, t: now });
-    l = l.slice(-12);
-    await env.PUSH.put(k, JSON.stringify(l), { expirationTtl: 172800 });
+    await env.PUSH.put(k + ':' + (id || ip), JSON.stringify({ ip, id, name, t: now }), { expirationTtl: 172800 });
     return new Response(JSON.stringify({ ok: true }), { headers: H });
   }
+  const names = (await env.PUSH.list({ prefix: k + ':', limit: 20 })).keys.map(x => x.name);
+  let l = (await Promise.all(names.map(n => env.PUSH.get(n).then(v => { try { return JSON.parse(v); } catch (e) { return null; } })))).filter(Boolean);
+  try { for (const x of JSON.parse(await env.PUSH.get(k) || '[]')) if (x && now - x.t < 172800000 && !l.some(y => (x.id && y.id === x.id) || y.ip === x.ip)) l.push(x); } catch (e) { }
+  // one address, one TV: the newest report wins when two TVs ever claimed the same address
+  l = l.sort((a, b) => b.t - a.t).filter((x, i, a) => a.findIndex(y => y.ip === x.ip) === i);
   return new Response(JSON.stringify(l.map(x => ({ ip: x.ip, id: x.id, name: x.name }))), { headers: H });
 }
