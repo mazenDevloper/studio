@@ -69,7 +69,7 @@ export async function watch(env, matches, goalsOf) {
   const goals = scored.length ? await goalsOf(scored, 27).catch(() => ({})) : {};
   for (const m of list) {
     const g = (m.score.home ?? 0) + (m.score.away ?? 0), p = prev[m.id];
-    next[m.id] = { g, st: m.status, pre: p?.pre || false };
+    next[m.id] = { g, h: m.score.home ?? 0, a: m.score.away ?? 0, st: m.status, pre: p?.pre || false };
     // 15 minutes before kick-off of your teams' matches (once)
     const toKick = (m.timestamp || 0) * 1000 - Date.now();
     if (m.status === 'upcoming' && m.favorite && toKick > 0 && toKick < 16 * 60e3 && !p?.pre) {
@@ -79,10 +79,13 @@ export async function watch(env, matches, goalsOf) {
     if (!p) continue;   // first sight: no alert
     const id = m.id + '-' + m.status + '-' + g;
     if (m.status === 'live' && g > p.g) {
-      const last = (goals[m.id] || []).slice(-1)[0];
+      // who scored: from the score's own change (home or away went up) — the scorer list can lag a minute and name the PREVIOUS goal's team
+      const side = p.h != null && (m.score.home ?? 0) > p.h && !((m.score.away ?? 0) > p.a) ? 'home' : p.a != null && (m.score.away ?? 0) > p.a && !((m.score.home ?? 0) > p.h) ? 'away' : '';
+      let last = (goals[m.id] || []).slice(-1)[0];
+      if (last && side && last.side !== side) last = null;   // the list is behind: no stale name
       const team = last ? (last.side === 'home' ? m.home.name : m.away.name) : '';
       // short: the goal (and the score), and who scored only when it is known - nothing else
-      alerts.push({ id, at: Date.now(), kind: 'goal', match: m.id, title: '⚽ هدف! ' + name(m), body: last && last.player ? [last.player, last.minute].filter(Boolean).join(' ') : '', fav: m.favorite });
+      alerts.push({ id, at: Date.now(), kind: 'goal', match: m.id, title: '⚽ هدف! ' + name(m), body: last && last.player ? [last.player, last.minute].filter(Boolean).join(' ') : '', side: side || (last ? last.side : ''), fav: m.favorite });
     } else if (p.st === 'upcoming' && m.status === 'live') {
       alerts.push({ id, at: Date.now(), kind: 'start', match: m.id, title: '🟢 بدأت: ' + m.home.name + ' × ' + m.away.name, body: m.league.name || '', fav: m.favorite });
     } else if (p.st === 'live' && m.status === 'finished') {
