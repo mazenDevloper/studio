@@ -1,0 +1,48 @@
+name: Ledger Android
+
+# «دفتر الحساب» for Android (ledger-app/android): published as the "ledger-android" release (Ledger.apk).
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["ledger-app/android/**", ".github/workflows/ledger-android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ledger-android-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build the APK
+        working-directory: ledger-app/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Ledger.apk"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=ledger-android
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" Ledger.apk --target "$GITHUB_SHA" --prerelease \
+            --title "دفتر الحساب · Android (build ${{ github.run_number }})" \
+            --notes "Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. Install Ledger.apk on the phone."

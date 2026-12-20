@@ -1,0 +1,41 @@
+{
+  "updatedAt": 1766203200000,
+  "currency": "ر.ع",
+  "today": {
+    "label": "الأحد 20 ديسمبر",
+    "from": 453.45,
+    "to": 446.45,
+    "spent": 7.0,
+    "plan": 520.0,
+    "vsPlan": -73.55
+  },
+  "daily": {
+    "normal": 7.0,
+    "today": 3.5,
+    "daysLeft": 3,
+    "until": "22 ديسمبر",
+    "target": 425,
+    "note": "للوصول إلى 425 ر.ع بنهاية الدورة: صرف يومي 3.50 ر.ع"
+  },
+  "cycle": {
+    "endBalance": 414.45,
+    "endLabel": "22 ديسمبر",
+    "planEnd": 488.0,
+    "salary": 773.6,
+    "afterSalary": 1188.05
+  },
+  "categories": [
+    { "name": "تسوق", "amount": 131.64 },
+    { "name": "صيانة السيارة", "amount": 64.09 },
+    { "name": "مصاريف الزوجة (ثواني)", "amount": 63.0 },
+    { "name": "طلبات", "amount": 27.29 },
+    { "name": "وقود", "amount": 25.0 },
+    { "name": "تسوق وبقالة", "amount": 19.75 },
+    { "name": "مطاعم ومقاهي", "amount": 17.65 },
+    { "name": "الزوجة والطفلة", "amount": 15.0 },
+    { "name": "صحة وعلاج", "amount": 9.48 },
+    { "name": "أخرى", "amount": 7.4 }
+  ],
+  "total": 401.34,
+  "count": 58
+}

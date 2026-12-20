@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">دفتر الحساب</string>
+    <string name="w_today">رصيد اليوم</string>
+    <string name="w_today_desc">رصيدك اليوم وما صرفته، ومقارنته بالخطة</string>
+    <string name="w_daily">الميزانية اليومية</string>
+    <string name="w_daily_desc">كم تصرف اليوم، والأيام المتبقية حتى الراتب</string>
+    <string name="w_cycle">نهاية الدورة</string>
+    <string name="w_cycle_desc">الرصيد المتوقع بنهاية الدورة، ثم بعد نزول الراتب</string>
+    <string name="w_categories">الصرف حسب الفئة</string>
+    <string name="w_categories_desc">أكبر فئات الصرف في الدورة والمجموع</string>
+    <string name="not_synced">افتح الدفتر ليُزامن</string>
+</resources>

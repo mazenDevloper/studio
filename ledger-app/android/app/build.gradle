@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.drivecast.ledger'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.drivecast.ledger'
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName '1.0'
+    }
+    // the DriveCast key (same repo): updates install over the previous build
+    signingConfigs {
+        drivecast {
+            storeFile file('../../../android-app/android/app/drivecast.keystore')
+            storePassword 'drivecast-app'
+            keyAlias 'drivecast'
+            keyPassword 'drivecast-app'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.drivecast }
+        release { signingConfig signingConfigs.drivecast; minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
