@@ -521,7 +521,7 @@ public final class Widgets {
         v.setOnClickPendingIntent(R.id.screen_iptv, openApp(ctx, "/iptv", 403));
         v.setOnClickPendingIntent(R.id.screen_media, openApp(ctx, "/media", 404));
         v.setOnClickPendingIntent(R.id.screen_quran, openApp(ctx, "/quran", 405));
-        v.setOnClickPendingIntent(R.id.screen_azkar, openApp(ctx, "/football", 406));
+        v.setOnClickPendingIntent(R.id.screen_azkar, openApp(ctx, "/azkar", 406));
         v.setOnClickPendingIntent(R.id.screen_settings, openApp(ctx, "/settings", 407));
         return v;
     }

@@ -95,6 +95,8 @@ final class Bridge {
             if let d = try? JSONSerialization.data(withJSONObject: merged), let s = String(data: d, encoding: .utf8) {
                 DCShared.defaults.set(s, forKey: "widgets")
             }
+            // the player widget follows what's playing
+            if args["data"] as? String != nil { WidgetCenter.shared.reloadTimelines(ofKind: "DriveCastMedia") }
             reply([:])
         case "setAssistantImage":
             // the dashboard's Memoji widget picture → the home-screen «المساعد» widget

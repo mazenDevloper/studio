@@ -79,6 +79,31 @@ enum Snap {
                 save("widget-\(kind)-\(n)", widget(BrowseWidgetView(e: e, family: f), size))
             }
         }
+        // the widgets ported from Android
+        let media = await MediaProvider.entry()
+        save("widget-media-small", widget(MediaWidgetView(e: media, family: .systemSmall), small))
+        save("widget-media-medium", widget(MediaWidgetView(e: media, family: .systemMedium), medium))
+        let quran = await QuranProvider.entry()
+        note("quran: \(quran.reciter)")
+        save("widget-quran-small", widget(QuranWidgetView(e: quran, family: .systemSmall), small))
+        save("widget-quran-medium", widget(QuranWidgetView(e: quran, family: .systemMedium), medium))
+        save("widget-screens-small", widget(ScreensWidgetView(family: .systemSmall), small))
+        save("widget-screens-medium", widget(ScreensWidgetView(family: .systemMedium), medium))
+        if let e = PrayerBarProvider.entries(await PrayerBarProvider.events()).first {
+            save("widget-prayerbar-medium", widget(PrayerBarWidgetView(e: e), medium))
+        }
+        save("widget-search-small", widget(SearchWidgetView(family: .systemSmall), small))
+        save("widget-search-medium", widget(SearchWidgetView(family: .systemMedium), medium))
+        for kind in ["saved", "iptv"] {
+            for (f, size, n) in [(WidgetFamily.systemMedium, medium, "medium"), (.systemLarge, large, "large")] {
+                let e = await CardsProvider(kind: kind).entry(f)
+                note("\(kind) \(n): \(e.items.count) items")
+                save("widget-\(kind)-\(n)", widget(CardsWidgetView(e: e, family: f), size))
+            }
+        }
+        let mediaHome = await MediaHomeProvider.entry()
+        note("media home: \(mediaHome.resume.count) resume, \(mediaHome.reciters.count) reciters, \(mediaHome.channels.count) channels")
+        save("widget-mediahome-large", widget(MediaHomeWidgetView(e: mediaHome), large))
 
         // islands
         let home = await Cloud.image("https://media.api-sports.io/football/teams/2939.png", maxPx: 30)?.pngData()

@@ -126,6 +126,23 @@ export function NativeWidgetsBridge() {
           if (v) s.setActiveVideo(v, tops.length ? tops : [v]);
           else s.setActiveVideo({ id, title: "", description: "", thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, publishedAt: "" });
         }
+      } else if (c.cmd === "iptv") {
+        // the iPhone's IPTV widget: a favourite channel by its stream_id (the favourites may still be loading)
+        let done = false;
+        const tryPlay = () => {
+          if (done) return true;
+          const st = useMediaStore.getState();
+          const favs = st.favoriteIptvChannels || [];
+          const ch = favs.find(x => String(x.stream_id) === c.arg);
+          if (!ch) return false;
+          done = true;
+          st.setActiveIptv(ch, favs);
+          return true;
+        };
+        if (!tryPlay()) {
+          const off = useMediaStore.subscribe(() => { if (tryPlay()) off(); });
+          setTimeout(off, 15_000);
+        }
       } else if (c.cmd === "voice") {
         // the iPhone's voice commands: what it heard, done like the site's microphone
         window.dispatchEvent(new CustomEvent("native-voice", { detail: c.arg }));
