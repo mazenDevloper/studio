@@ -117,7 +117,7 @@ struct DailyView: View {
     var body: some View {
         if l.isEmpty { NotSynced() } else {
             VStack(alignment: .leading, spacing: 4) {
-                Header(title: "الميزانية اليومية", icon: "calendar", l: l)
+                Header(title: family == .systemSmall ? "الميزانية" : "الميزانية اليومية", icon: "calendar", l: l)
                 Spacer(minLength: 0)
                 Text("ميزانية اليوم").font(LC.font(10, .semibold)).foregroundColor(.white.opacity(0.5))
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -181,7 +181,7 @@ struct CycleView: View {
                 Text(Ledger.money(l.cycleEnd)).font(LC.font(family == .systemSmall ? 26 : 30, .heavy)).foregroundColor(.white)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 if let p = l.planEnd, let e = l.cycleEnd {
-                    Text("الخطة " + Ledger.money(p) + " · " + (e < p ? "−" : "+") + Ledger.money(abs(e - p)))
+                    Text((e < p ? "أقل من الخطة بـ " : "أعلى من الخطة بـ ") + Ledger.money(abs(e - p)) + " · الخطة " + Ledger.money(p))
                         .font(LC.font(10)).foregroundColor(e < p ? LC.red : LC.green).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)

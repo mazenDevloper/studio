@@ -116,7 +116,7 @@ public final class LedgerWidgets {
         v.setTextViewText(R.id.big, Ledger.money(y, "endBalance"));
         if (y.has("planEnd") && y.has("endBalance")) {
             double diff = y.optDouble("endBalance") - y.optDouble("planEnd");
-            v.setTextViewText(R.id.line, "الخطة " + Ledger.money(y, "planEnd") + " · " + (diff < 0 ? "−" : "+") + Ledger.money(Math.abs(diff)));
+            v.setTextViewText(R.id.line, (diff < 0 ? "أقل من الخطة بـ " : "أعلى من الخطة بـ ") + Ledger.money(Math.abs(diff)) + " · الخطة " + Ledger.money(y, "planEnd"));
             v.setTextColor(R.id.line, diff < 0 ? RED : GREEN);
         } else v.setTextViewText(R.id.line, "");
         v.setTextViewText(R.id.badge, "بعد الراتب " + Ledger.money(y, "afterSalary"));
